@@ -1,0 +1,187 @@
+{
+  "name": "IEEE Session Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        928,
+        112
+      ],
+      "id": "09e2bd53-feb9-40b0-b9e9-b9dacc603592",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "researchTopic",
+              "value": "AI security news in 2025",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "recipientEmail",
+              "value": "dev.ronitraj@gmail.com",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "11e869bd-ec79-4126-af59-c2d1e1a7192c",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1152,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.researchTopic }}",
+        "options": {
+          "systemMessage": "You are an AI Research Assistant specializing in gathering comprehensive information on any topic.\n\nYour task is to:\n1. Use the Wikipedia Tool to search for information about the research topic\n2. Gather key facts, definitions, and important details\n3. Organize the findings into a clear, structured summary\n4. Include relevant dates, names, and statistics when available\n5. Return a well-formatted research summary (aim for 200-400 words)\n\nProvide accurate, informative content that gives a solid overview of the topic."
+        }
+      },
+      "id": "a47dd44b-e6af-4587-a052-ccbd238894a5",
+      "name": "AI Research Assistant",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1376,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "id": "3b2e2787-b461-4858-a2a9-f8238e5d135d",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1384,
+        336
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "KKCCwOwnspfps4yx",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "research-assistant@n8n.io",
+        "toEmail": "={{ $('Workflow Configuration').first().json.recipientEmail }}",
+        "subject": "=Research Results: {{ $('Workflow Configuration').first().json.researchTopic }}",
+        "emailFormat": "text",
+        "text": "={{ $json.output }}",
+        "options": {}
+      },
+      "id": "d5dfa638-72f6-493d-9727-992e5e9917ee",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1728,
+        112
+      ],
+      "webhookId": "c5e8c3d4-c505-40de-8e0f-783436357bd6",
+      "credentials": {
+        "smtp": {
+          "id": "3DSzm68XhbRxBFzs",
+          "name": "SMTP account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "5574f0d7-d42e-4c91-b221-315d3081939e",
+      "name": "Wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        1512,
+        336
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "AI Research Assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Research Assistant",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Research Assistant": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Research Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ce8e7319-3a32-47b4-835a-3415accbbc0d",
+  "meta": {
+    "instanceId": "29d34f2aeb6f5e63ae76dce945104adb4ef7147be87fef6881192e3cf0557350"
+  },
+  "id": "DdO6zxjp4YMRQLXT",
+  "tags": []
+}
